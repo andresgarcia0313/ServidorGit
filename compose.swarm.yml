@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  gitea:
+    image: gitea/gitea:latest
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      GITEA__server__ROOT_URL: "http://localhost:3000/"
+      GITEA__database__DB_TYPE: "sqlite3"
+    ports:
+      - target: 3000
+        published: 3000
+        protocol: tcp
+        mode: ingress
+      - target: 22
+        published: 2222
+        protocol: tcp
+        mode: ingress
+    volumes:
+      - ./data/gitea_data:/data
+    networks:
+      - gitea_net
+    deploy:
+      mode: replicated
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+        max_attempts: 3
+        window: 2m
+      resources:
+        limits:
+          memory: 1024M
+        reservations:
+          memory: 128M
+
+networks:
+  gitea_net:
+    driver: overlay
+    attachable: true
+
+volumes:
+  gitea_data:
+    driver: local

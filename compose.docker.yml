@@ -1,0 +1,17 @@
+version: "3.9"
+
+services:
+  gitea:
+    image: gitea/gitea:latest
+    container_name: gitea
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+      - GITEA__server__ROOT_URL=http://localhost:3000/
+      - GITEA__database__DB_TYPE=sqlite3
+    restart: always
+    ports:
+      - "3000:3000"   # Interfaz web
+      - "222:22"      # Acceso SSH a repositorios
+    volumes:
+      - ./gitea:/data
